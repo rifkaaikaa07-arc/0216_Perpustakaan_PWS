@@ -7,3 +7,10 @@
 6. Query pembuatan tabel dan data awal (`schema.sql`): users, pustakawan, distributor, buku, peminjaman, refresh_tokens
 7. Model: User, Distributor, Pustakawan, Buku, Peminjaman, RefreshToken
 8. Relasi antar tabel di `models/index.js`: User 1-1 Pustakawan, Pustakawan 1-N Buku, Distributor 1-N Buku, User 1-N Peminjaman, Buku 1-N Peminjaman
+
+#day 2
+1. Penanganan error terpusat (`errorMiddleware.js`) dengan format respons error yang seragam
+2. Validasi input menggunakan Joi (`validators.js`, `validateMiddleware.js`)
+3. JWT access token dan refresh token (`config/jwt.js`)
+4. Middleware autentikasi (`authMiddleware.js`) dan otorisasi role (`roleMiddleware.js`)
+5. Helper format respons dan paginasi (`controllers/helper.js`)
