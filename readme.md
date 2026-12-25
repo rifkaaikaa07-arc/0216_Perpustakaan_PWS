@@ -14,3 +14,9 @@
 3. JWT access token dan refresh token (`config/jwt.js`)
 4. Middleware autentikasi (`authMiddleware.js`) dan otorisasi role (`roleMiddleware.js`)
 5. Helper format respons dan paginasi (`controllers/helper.js`)
+
+#day 3
+1. Auth: register (anggota), login, refresh token (rotasi), logout, profil saya
+2. CRUDS Anggota (admin)
+3. CRUDS Distributor (admin menulis, admin dan pustakawan membaca)
+4. CRUDS Pustakawan (admin) yang sekaligus membuat akun login dalam satu transaksi
