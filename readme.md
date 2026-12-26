@@ -20,3 +20,9 @@
 2. CRUDS Anggota (admin)
 3. CRUDS Distributor (admin menulis, admin dan pustakawan membaca)
 4. CRUDS Pustakawan (admin) yang sekaligus membuat akun login dalam satu transaksi
+
+#day 4
+1. Upload cover buku ke Supabase Storage (Multer, maksimal 2 MB, jpeg/png/webp)
+2. CRUDS Buku (pustakawan menulis; semua role membaca dan mencari)
+3. Peminjaman: pinjam (cek stok dengan row lock), kembalikan, konfirmasi pengembalian, perhitungan denda
+4. Laporan peminjaman untuk admin (ringkasan per status, total denda, 5 buku terpopuler, filter tanggal)
