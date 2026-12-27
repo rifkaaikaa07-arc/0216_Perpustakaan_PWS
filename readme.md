@@ -26,3 +26,11 @@
 2. CRUDS Buku (pustakawan menulis; semua role membaca dan mencari)
 3. Peminjaman: pinjam (cek stok dengan row lock), kembalikan, konfirmasi pengembalian, perhitungan denda
 4. Laporan peminjaman untuk admin (ringkasan per status, total denda, 5 buku terpopuler, filter tanggal)
+
+#day 5
+1. Rute autentikasi `/api/auth`
+2. Rute utama `/api` beserta pembatasan role sesuai use case diagram
+3. Entry point `index.js` (siap dijalankan lokal maupun di Vercel)
+4. Dokumentasi Swagger/OpenAPI di `/api-docs`
+5. Konfigurasi deploy Vercel (`vercel.json`) dan database Supabase
+6. Lengkapi README: cara menjalankan, akun demo, daftar endpoint, tautan
