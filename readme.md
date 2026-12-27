@@ -34,3 +34,73 @@
 4. Dokumentasi Swagger/OpenAPI di `/api-docs`
 5. Konfigurasi deploy Vercel (`vercel.json`) dan database Supabase
 6. Lengkapi README: cara menjalankan, akun demo, daftar endpoint, tautan
+
+---
+
+# Perpustakaan API
+
+Web service sistem perpustakaan untuk Final Project Pengembangan Web Service.
+
+- Repository : https://github.com/rifkaaikaa07-arc/0216_Perpustakaan_PWS.git
+- Deploy (Vercel) : 0216-perpustakaan-pws.vercel.app
+- Swagger UI : https://0216-perpustakaan-pws.vercel.app/api-docs
+- ERD (G-Docs) : https://docs.google.com/document/d/15NMUqFO5MxBxKDI4g5qndKU1F52GG6QLI3CkZURAbp8/edit?usp=sharing
+- Use Case (G-Docs) : https://docs.google.com/document/d/1s_ZyVua5fGyU5dfDp43AxqAfcphUFR-XpSp_SzRkR9Y/edit?usp=sharing
+
+## Teknologi
+Node.js, Express, PostgreSQL (Supabase), Sequelize, JWT (access + refresh token), bcryptjs, Joi, Multer + Supabase Storage, Swagger/OpenAPI, Vercel.
+
+## Role
+| Role | Hak akses |
+|---|---|
+| admin | Kelola pustakawan, anggota, distributor; lihat laporan peminjaman; lihat dan cari buku |
+| pustakawan | Kelola buku; konfirmasi pengembalian (denda dihitung otomatis); lihat distributor |
+| anggota | Register; lihat dan cari buku; pinjam, kembalikan; riwayat peminjaman; lihat denda |
+
+## Cara menjalankan (lokal)
+```powershell
+npm install
+copy .env.example .env
+# isi DATABASE_URL dan dua secret JWT di .env
+# buat database "perpustakaan", lalu jalankan schema.sql (psql / pgAdmin / Supabase SQL Editor)
+npm run dev
+```
+Server: http://localhost:3000 , Swagger: http://localhost:3000/api-docs
+
+## Akun demo (hanya untuk demo, dari schema.sql)
+| Username | Password | Role |
+|---|---|---|
+| admin | admin123 | admin |
+| pustakawan1 | pustakawan123 | pustakawan |
+| anggota1 | anggota123 | anggota |
+
+## Aturan peminjaman
+- Masa pinjam 7 hari (`MASA_PINJAM_HARI`), jatuh tempo dihitung dari tanggal pinjam.
+- Denda Rp1.000 per hari keterlambatan (`DENDA_PER_HARI`), dihitung saat pustakawan mengonfirmasi pengembalian.
+- Status: `dipinjam` -> `menunggu_konfirmasi` -> `dikembalikan`.
+- Stok berkurang saat dipinjam dan bertambah saat pengembalian dikonfirmasi.
+
+## Endpoint utama
+| Method | Path | Role |
+|---|---|---|
+| POST | /api/auth/register | publik (selalu menjadi anggota) |
+| POST | /api/auth/login | publik |
+| POST | /api/auth/refresh | publik (kirim refresh token) |
+| POST | /api/auth/logout | publik (kirim refresh token yang dicabut) |
+| GET | /api/auth/me | login |
+| GET | /api/health | publik |
+| GET | /api/buku?search=&kategori=&tersedia=&page=&limit= | semua role (wajib login) |
+| GET | /api/buku/:id | semua role (wajib login) |
+| POST / PUT / DELETE | /api/buku , /api/buku/:id | pustakawan |
+| POST | /api/buku/:id/cover | pustakawan (multipart, field `cover`) |
+| GET | /api/distributor , /api/distributor/:id | admin, pustakawan |
+| POST / PUT / DELETE | /api/distributor , /api/distributor/:id | admin |
+| GET / POST / PUT / DELETE | /api/pustakawan , /api/pustakawan/:id | admin |
+| GET / POST / PUT / DELETE | /api/anggota , /api/anggota/:id | admin |
+| POST | /api/peminjaman | anggota (pinjam buku) |
+| GET | /api/peminjaman , /api/peminjaman/:id | semua role (anggota hanya miliknya) |
+| GET | /api/peminjaman/denda | anggota |
+| PUT | /api/peminjaman/:id/kembalikan | anggota |
+| PUT | /api/peminjaman/:id/konfirmasi | pustakawan |
+| DELETE | /api/peminjaman/:id | admin (hanya yang sudah dikembalikan) |
+| GET | /api/laporan/peminjaman | admin |
