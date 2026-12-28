@@ -47,6 +47,18 @@ Web service sistem perpustakaan untuk Final Project Pengembangan Web Service.
 - ERD (G-Docs) : https://docs.google.com/document/d/15NMUqFO5MxBxKDI4g5qndKU1F52GG6QLI3CkZURAbp8/edit?usp=sharing
 - Use Case (G-Docs) : https://docs.google.com/document/d/1s_ZyVua5fGyU5dfDp43AxqAfcphUFR-XpSp_SzRkR9Y/edit?usp=sharing
 
+# Gambaran umum
+Perpustakaan API adalah layanan backend (REST API) untuk mengelola data buku, peminjaman, anggota, pustakawan, dan distributor pada sebuah perpustakaan. Aplikasi ini tidak memiliki tampilan web sendiri; semua interaksi dilakukan lewat endpoint JSON yang didokumentasikan di Swagger UI.
+
+Fitur utama:
+- Autentikasi JWT dengan access token berumur pendek dan refresh token yang dirotasi.
+- Otorisasi berbasis role: `admin`, `pustakawan`, `anggota`.
+- CRUD anggota, pustakawan, distributor, dan buku.
+- Pencarian dan filter buku dengan paginasi.
+- Upload cover buku ke cloud storage (Supabase Storage).
+- Peminjaman buku dengan penguncian stok (row lock), pengembalian, konfirmasi pustakawan, dan perhitungan denda otomatis.
+- Laporan peminjaman untuk admin: ringkasan status, total denda, 5 buku terpopuler, filter tanggal.
+
 ## Teknologi
 Node.js, Express, PostgreSQL (Supabase), Sequelize, JWT (access + refresh token), bcryptjs, Joi, Multer + Supabase Storage, Swagger/OpenAPI, Vercel.
 
@@ -56,6 +68,28 @@ Node.js, Express, PostgreSQL (Supabase), Sequelize, JWT (access + refresh token)
 | admin | Kelola pustakawan, anggota, distributor; lihat laporan peminjaman; lihat dan cari buku |
 | pustakawan | Kelola buku; konfirmasi pengembalian (denda dihitung otomatis); lihat distributor |
 | anggota | Register; lihat dan cari buku; pinjam, kembalikan; riwayat peminjaman; lihat denda |
+
+## ERD dan relasi tabel
+
+Diagram ERD tersedia di file `ERD (2).png` dan Google Docs pada tautan di bagian atas.
+
+Tabel dan relasi utama:
+
+| Relasi | Kardinialitas | Foreign key | Perilaku saat induk dihapus |
+|---|---|---|---|
+| User - Pustakawan ("Memiliki") | 1 - 1 | `pustakawan.user_id` (UNIQUE) | RESTRICT |
+| Distributor - Buku ("Memasok") | 1 - N | `buku.distributor_id` | SET NULL |
+| Pustakawan - Buku ("Mengelola") | 1 - N | `buku.pustakawan_id` | SET NULL |
+| User - Peminjaman ("Melakukan") | 1 - N | `peminjaman.user_id` | RESTRICT |
+| Buku - Peminjaman | 1 - N | `peminjaman.buku_id` | RESTRICT |
+| User - RefreshToken | 1 - N | `refresh_tokens.user_id` | CASCADE |
+
+Penjelasan:
+- Satu akun user hanya bisa menjadi satu pustakawan (kolom `user_id` unik).
+- Satu buku dikelola satu pustakawan dan dipasok satu distributor. Jika pustakawan atau distributor dihapus, buku tetap ada dan kolom relasinya menjadi `NULL`.
+- User dengan role `anggota` bisa punya banyak peminjaman. User yang sudah punya riwayat peminjaman tidak bisa dihapus (RESTRICT).
+- Buku yang sudah punya riwayat peminjaman tidak bisa dihapus (RESTRICT).
+- Refresh token disimpan sebagai hash SHA-256 (64 karakter hex) dan dihapus otomatis bila akun user dihapus.
 
 ## Cara menjalankan (lokal)
 ```powershell
@@ -104,3 +138,10 @@ Server: http://localhost:3000 , Swagger: http://localhost:3000/api-docs
 | PUT | /api/peminjaman/:id/konfirmasi | pustakawan |
 | DELETE | /api/peminjaman/:id | admin (hanya yang sudah dikembalikan) |
 | GET | /api/laporan/peminjaman | admin |
+
+Aturan penting:
+- Refresh token tidak boleh dipakai di header `Authorization`. Kalau dipakai, verifikasi dengan secret yang berbeda gagal dan API menjawab `401` "Token tidak valid". Jika secret keduanya sama, token bisa lolos verifikasi tetapi tetap bukan access token yang benar.
+- Refresh token disimpan di tabel `refresh_tokens` dalam bentuk hash SHA-256. Teks asli token tidak pernah disimpan.
+- Setiap `POST /api/auth/refresh` menghapus refresh token lama dan menerbitkan pasangan token baru (rotasi, sekali pakai). Memakai refresh token lama untuk kedua kalinya akan ditolak.
+- `POST /api/auth/logout` menghapus hash refresh token dari database, jadi token itu tidak bisa dipakai lagi.
+- Role pada `req.user` diambil dari database, bukan dari payload token. Perubahan role langsung berlaku tanpa menunggu token kedaluwarsa.
